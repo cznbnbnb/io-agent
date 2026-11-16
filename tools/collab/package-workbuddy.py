@@ -26,13 +26,14 @@ def files():
  found.add(BRIDGE/'questions/LEXICON.md')
  found.add(BRIDGE/'questions/NATIVE-TODOS.md')
  found.add(BRIDGE/'hosts/codex-desktop-profile.json')
- skill=BRIDGE/'skills/cz-lifelog-correct';bundle=json.loads((skill/'BUNDLE.json').read_text())
- if bundle['format']!='cz-lifelog-correct-bundle/1' or bundle['name']!='cz-lifelog-correct' or bundle['version']!=4:raise ValueError('SKILL_BUNDLE_INVALID')
- found.add(skill/'BUNDLE.json')
- for name,digest in bundle['files'].items():
-  member=(skill/name).resolve();member.relative_to(skill.resolve())
-  if hashlib.sha256(member.read_bytes()).hexdigest()!=digest:raise ValueError('SKILL_BUNDLE_HASH_MISMATCH: '+name)
-  found.add(member)
+ for skill_name,format_name,version in [('cz-lifelog-correct','cz-lifelog-correct-bundle/1',4),('cz-super-daily-todo','cz-agent-skill-bundle/1',1)]:
+  skill=BRIDGE/'skills'/skill_name;bundle=json.loads((skill/'BUNDLE.json').read_text())
+  if bundle['format']!=format_name or bundle['name']!=skill_name or bundle['version']!=version:raise ValueError('SKILL_BUNDLE_INVALID')
+  found.add(skill/'BUNDLE.json')
+  for name,digest in bundle['files'].items():
+   member=(skill/name).resolve();member.relative_to(skill.resolve())
+   if hashlib.sha256(member.read_bytes()).hexdigest()!=digest:raise ValueError('SKILL_BUNDLE_HASH_MISMATCH: '+name)
+   found.add(member)
  return found
 if __name__=='__main__':
  parser=argparse.ArgumentParser(description='Build the source-only cz-iot-cli package')

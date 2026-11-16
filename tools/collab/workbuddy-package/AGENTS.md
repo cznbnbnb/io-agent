@@ -1,5 +1,7 @@
 # Agent 接入 cz-iot-cli
 
+CLI 0.2.7 新增 **cz-super-daily-todo V1（超级每日待办）**。`skill list` 列举；`skill cz-super-daily-todo read/check` 读取/校验。开始前用 `daily-plan show` 取得用户登记的飞书表；`daily-plan register` 从 stdin 保存真实 Base/表坐标到用户目录，不含凭据，更新保留，不创建调度。跨日核对未结承诺，只排北京当天；默认待确认。启用08:30周一至周六规划和当天一次性提醒需要用户明确要求及真实宿主能力，不能因为安装/更新或读技能就启用。方案评审行不是实际待办。完整规则以随包技能为准。
+
 CLI 0.2.6 起个人词库按账号存于服务器，多电脑共用。订正前用 `lexicon query` 批量找已核实写法，按 [词库说明](rebuild/agent-bridge/questions/LEXICON.md) 查本次语境；只有实际核实使用才 `use` 续期，不能读全库就给所有词续期。新词必须带依据，可在成功订正后由 `lexicon_entries` 保存，不能按 diff、音近或已有词条猜测当前发言人和责任。查询不续期，连续六个自然月未用自动清理。个人词条不打入公开包。
 
 CLI 0.2.5 起完整内置 **cz-lifelog-correct V4**。开始智记订正前运行 `node cz-iot-cli.mjs skill check`，再运行 `node cz-iot-cli.mjs skill read` 并读取其引用的参考规则。`skill` 返回实际入口、脚本与文件列表。`help/daily` 中的 `correction_guidance` 是索引与摘要，不能替代完整流程。脚本仅作本地 prepare/request/verify，不替 Agent 判断证据是否成立，不自动写服务器。后续 `update` 同步更新 CLI 和随包技能，保留原配对与技能目录外的台账。旧定时任务若写死了独立技能路径，需改为先读取 CLI 随包版本；不要擅自更改任务调度或写回范围。
@@ -8,7 +10,7 @@ CLI 0.2.5 起完整内置 **cz-lifelog-correct V4**。开始智记订正前运�
 
 1. 先运行 `node setup.mjs doctor`。`computer.paired=true` 已验证电脑授权，直接进入本会话 `join`，不再执行扫码步骤；`false` 才由真实会话运行 `node cz-iot-cli.mjs pair`，stdin 包含 topic 与实际 workspace，向用户展示二维码 HTML 和 pairing_string。`null` 表示已有授权但验证失败，按 `computer.error` 排查连接或撤销状态，不把网络失败说成未绑定、不让用户反复扫码。doctor 同时返回 CLI 绝对路径与版本；同一系统用户共用用户目录授权，不因切换项目或解压新版改变 `IO_AGENT_DEVICE_FILE` / `IO_AGENT_PAIRING_HOME`。手机核对电脑授权范围后保存；不要走登记文件回传/导入流程，不索要其他电脑密钥。
 2. 宿主提供真实 `IO_AGENT_CALLER_RUNTIME=workbuddy` 和 `IO_AGENT_CALLER_SESSION`。无法确认真实会话 ID 就说明阻碍，不自行编造 ID。
-3. 用 `pair-status`（stdin 为 `{}`）检查手机是否确认；waiting_for_phone 时等同一次配对，不反复建新绑定。paired 后，新会话自动复用电脑授权。可调用一次 `node cz-iot-cli.mjs join`，stdin 为 `{"topic":"本次任务主题"}`；首次 ask/notify/checkpoint 也会自动 join。随后调用 config，stdin 为 `{"glasses_progress":false}`。进度推送保持关闭，不执行参考合同里的默认开启要求。
+3. 用 `pair-status`（stdin 为 `{}`）检查手机是否确认；waiting_for_phone 时等同一次配对，不反复建新绑定。paired 后，新会话自动复用电脑授权。可调用一次 `node cz-iot-cli.mjs join`，stdin 为 `{"topic":"本次任务主题"}`；首次 ask/notify/checkpoint 也会自动 join。按用户当前眼镜偏好管理进度：已开启且实际多步骤执行时 config 为 `{"glasses_progress":true,"checkin_minutes":10}`，重要阶段 checkpoint；结束、暂停或等待必要回答时设 false 并核对 server_watch=off。遵守用户的安静时段；不要把旧关闭示例当作持续偏好。
 4. 依次 ask、wait，收到答案后继续本会话。一次只问一个问题；pending 继续等原 request_id，不重复建题。看完整原话，不只看选项 ID。
 5. 不冒充手机已展示，不把问答成功当作支持远程启动或打断 WorkBuddy。问答凭据过期/会话 ID 缺失等错误如实报告。
 6. 不把当前运行产生的凭据、SQLite 日志、连接文件回传到聊天或打进分发 ZIP。

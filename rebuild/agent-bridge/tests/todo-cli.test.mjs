@@ -84,6 +84,7 @@ test('managed native-session and restricted Desktop mailbox expose the same conf
   op.cliContext=binding.file;fs.writeFileSync(journal,JSON.stringify({session_id:native,workspace:f.dir,operations:{[op.id]:op}}),{mode:0o600});
   const options={env:{CODEX_THREAD_ID:native}},help=await managedCli('help',{},binding.file,options);
   assert(help.commands.includes('skill'));assert.equal((await managedCli('skill',{},binding.file,options)).version,4);
+  assert.equal((await managedCli('skill',{name:'cz-super-daily-todo'},binding.file,options)).name,'cz-super-daily-todo');
   assert.equal((await managedCli('skill',{file:'references/event-review.md'},binding.file,options)).file,'references/event-review.md');
   await assert.rejects(managedCli('skill',{},binding.file,{env:{CODEX_THREAD_ID:'foreign-session'}}),{code:'MANAGED_CLI_SESSION_MISMATCH'});
   assert(help.commands.includes('todo-add'));assert(help.commands.includes('todo-status'));assert(binding.briefInstruction.length<1500);
