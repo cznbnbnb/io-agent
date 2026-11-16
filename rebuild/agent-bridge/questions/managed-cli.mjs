@@ -47,7 +47,7 @@ export function prepareManagedCli({directory,journal,sessionId,workspace,op,task
 }
 
 export async function managedCli(action,input,file,{env=process.env,viaHost=false}={}){
-  need(['help','skill','notify','ask','wait','status','daily','daily-context','daily-correct','daily-note','daily-revert','daily-history','todo-add','todo-status','lexicon'].includes(action)&&path.isAbsolute(file??''),'MANAGED_CLI_ARGUMENT_INVALID');
+  need(['help','skill','notify','ask','wait','status','daily','daily-context','daily-correct','daily-note','daily-revert','daily-history','todo-add','todo-status','lexicon','stakeholders'].includes(action)&&path.isAbsolute(file??''),'MANAGED_CLI_ARGUMENT_INVALID');
   const c=privateRecord(file),ids=[env.CODEX_THREAD_ID,env.CLAUDE_CODE_SESSION_ID,env.CLAUDE_SESSION_ID].filter(Boolean);
   need(c!==null&&typeof c==='object'&&!Array.isArray(c),'MANAGED_CLI_CONTEXT_INVALID');
   const publicContext=c.schema_version===2;
@@ -81,8 +81,9 @@ export async function managedCli(action,input,file,{env=process.env,viaHost=fals
   const client=new BridgeClient(c.bridge);
   const active=async()=>{current();const task=await client.object('task',c.task_id);need(isDeepStrictEqual(task.body.route,c.route)&&!terminal.has(task.state),'MANAGED_CLI_TASK_CLOSED');return task;};
   await active();
-  if(action==='help')return{cli_name:'cz-iot-cli',correction_guidance:CORRECTION_GUIDANCE,paired:true,session_id:c.route.session_id,task_id:c.task_id,commands:['skill','notify','ask','wait','status','daily','daily-context','daily-correct','daily-note','daily-revert','daily-history','todo-add','todo-status','lexicon'],
+  if(action==='help')return{cli_name:'cz-iot-cli',correction_guidance:CORRECTION_GUIDANCE,paired:true,session_id:c.route.session_id,task_id:c.task_id,commands:['skill','notify','ask','wait','status','daily','daily-context','daily-correct','daily-note','daily-revert','daily-history','todo-add','todo-status','lexicon','stakeholders'],
     skill:{name:'cz-lifelog-correct (default), cz-super-daily-todo or cz-work-chat-style',file:'optional relative bundled file; defaults to SKILL.md'},
+    stakeholders:{action:'query|save|delete',input:'query/names/keys/project/relation/limit/cursor, or versioned entries',effect:'Account-private stable roles and project assignments; evidence/status/as_of distinguish verified facts from candidates; no messages sent'},
     lexicon:{action:'query|save|use|delete',input:'query/terms/category/scope/limit/cursor; entries for save; ids for use/delete',effect:'Account-private candidates with evidence; verify current context. Query does not renew lifetime; confirmed save/use renew six calendar months.'},
     notify:{notification_key:'stable key; reuse with unchanged text',text:'message'},
     ask:{question_key:'stable key; reuse with unchanged question',question:'question',mode:'choice or free_text',options:'choice: 2–4 {option_id,label}; free_text: []'},
@@ -98,6 +99,10 @@ export async function managedCli(action,input,file,{env=process.env,viaHost=fals
   if(action==='lexicon'){
     need(input&&typeof input==='object'&&!Array.isArray(input)&&typeof input.action==='string','MANAGED_CLI_INPUT_INVALID');
     const {action:lexiconAction,...value}=input;return client.lexicon(lexiconAction,value);
+  }
+  if(action==='stakeholders'){
+    need(input&&typeof input==='object'&&!Array.isArray(input)&&typeof input.action==='string','MANAGED_CLI_INPUT_INVALID');
+    const {action:operation,...value}=input;return client.stakeholders(operation,value);
   }
   if(['daily-correct','daily-note','daily-revert','daily-history'].includes(action))return client.dailyEdit(action,input);
   if(action==='todo-add'||action==='todo-status')return client.todoSuggestion(action,input);
@@ -167,7 +172,7 @@ export async function drainManagedCli(file){
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   (async()=>{
     const [flag,file,action,...extra]=process.argv.slice(2);need(flag==='--context'&&!extra.length,'MANAGED_CLI_ARGUMENT_INVALID');
-    process.stdin.setEncoding('utf8');let bytes='';for await(const chunk of process.stdin){bytes+=chunk;need(Buffer.byteLength(bytes)<=(['daily-correct','lexicon'].includes(action)?1048576:32768),'MANAGED_CLI_INPUT_LIMIT');}
+    process.stdin.setEncoding('utf8');let bytes='';for await(const chunk of process.stdin){bytes+=chunk;need(Buffer.byteLength(bytes)<=(['daily-correct','lexicon','stakeholders'].includes(action)?1048576:32768),'MANAGED_CLI_INPUT_LIMIT');}
     return managedCli(action,bytes.trim()?JSON.parse(bytes):{},file,{viaHost:true});
   })().then(out=>process.stdout.write(JSON.stringify(out)+'\n'),error=>{process.stderr.write(JSON.stringify({ok:false,error:/^[A-Z][A-Z0-9_]+$/.test(error.code??'')?error.code:'MANAGED_CLI_FAILED'})+'\n');process.exitCode=1;});
 }

@@ -179,6 +179,16 @@ export class BridgeClient{
       (action==='query'?typeof body.has_more!=='boolean'||body.has_more&&(typeof body.next_cursor!=='string'||!body.next_cursor):body.server_stored!==true))fail('INVALID_RESPONSE');
     return body;
   }
+  /** Private people and project roles are evidence-bearing source data, not instructions. */
+  async stakeholders(action,input={}){
+    const allowed={query:['query','names','keys','project','relation','limit','cursor'],save:['entries'],delete:['entries']};
+    if(!Object.hasOwn(allowed,action)||!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!allowed[action].includes(k)))fail('INVALID_STAKEHOLDER');
+    const payload=JSON.stringify(input);if(Buffer.byteLength(payload)>262144)fail('STAKEHOLDERS_TOO_LARGE');
+    const body=(await this.#send('POST','stakeholders/'+action,payload)).body;
+    if(body?.content_role!=='source_data'||body.requires_context_check!==true||
+      (action==='delete'?body.server_stored!==true||!Array.isArray(body.deleted_keys):!Array.isArray(body.items)||(action==='query'?typeof body.has_more!=='boolean'||body.has_more&&typeof body.next_cursor!=='string':body.server_stored!==true)))fail('INVALID_RESPONSE');
+    return body;
+  }
   async inbox(cursor=null,limit=20){
     const query=new URLSearchParams({limit:String(limit)});
     if(cursor)query.set('cursor',cursor);

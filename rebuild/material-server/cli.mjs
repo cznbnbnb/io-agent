@@ -26,7 +26,10 @@ try{
       catch{trafficUnavailable=true;process.stderr.write(JSON.stringify({warning:'TRAFFIC_UNAVAILABLE'})+'\n');}
       const server=await listen(store,port,{traffic,trafficUnavailable});process.stdout.write(JSON.stringify({service:'turboio-materials',listen:'127.0.0.1',port})+'\n');
       // Overdue agent check-ins become one server-made glasses notice each (store.watchdogTick).
-      const watchdog=setInterval(()=>{try{store.watchdogTick();}catch{}},60000);
+      const watchdog=setInterval(()=>{
+        try{store.watchdogTick();}catch{}
+        try{store.lexicon.prune();}catch{process.stderr.write(JSON.stringify({warning:'LEXICON_EXPIRY_UNAVAILABLE'})+'\n');}
+      },60000);
       if(store.audioUnavailable)process.stderr.write(JSON.stringify({warning:'AUDIO_UNAVAILABLE'})+'\n');
       const audioExpiry=store.audio?setInterval(()=>{try{store.audio.prune();}catch{process.stderr.write(JSON.stringify({warning:'AUDIO_EXPIRY_UNAVAILABLE'})+'\n');}},60000):null;
       let closing=false;const stop=()=>{if(closing)return;closing=true;clearInterval(watchdog);clearInterval(audioExpiry);server.close(()=>{traffic?.close();store.close();process.exit(0);});};

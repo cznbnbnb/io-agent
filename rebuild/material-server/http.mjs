@@ -129,6 +129,16 @@ export function createServer(store,{traffic=null,trafficUnavailable=false,adminO
       if(req.method==='GET'&&url.pathname==='/v1/identity'){
         if(url.search)reject(400,'INVALID_QUERY');send(200,store.identity(token));return;
       }
+      const lexicon=/^\/v1\/lexicon\/(query|save|use|delete)$/.exec(url.pathname);
+      if(lexicon&&req.method==='POST'){
+        if(url.search)reject(400,'INVALID_QUERY');observation.route='materials';
+        send(200,store.lexicon[lexicon[1]](token,await smallJson(req,observation,lexicon[1]==='save'?262144:65536)));return;
+      }
+      const stakeholders=/^\/v1\/stakeholders\/(query|save|delete)$/.exec(url.pathname);
+      if(stakeholders&&req.method==='POST'){
+        if(url.search)reject(400,'INVALID_QUERY');observation.route='materials';
+        send(200,store.stakeholders[stakeholders[1]](token,await smallJson(req,observation,stakeholders[1]==='save'?262144:65536)));return;
+      }
       if(url.pathname.startsWith('/v1/daily-context')){
         observation.route='materials';
         if(req.method==='GET'&&url.pathname==='/v1/daily-context'){if(query.include_points!==undefined&&!['true','false'].includes(query.include_points)||query.limit!==undefined&&!/^\d+$/.test(query.limit))reject(400,'INVALID_QUERY');send(200,store.dayContext.read(token,{...query,...(query.include_points!==undefined?{include_points:query.include_points==='true'}:{}),...(query.limit!==undefined?{limit:Number(query.limit)}:{})}));return;}

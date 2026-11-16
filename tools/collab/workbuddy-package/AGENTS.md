@@ -1,6 +1,8 @@
 # Agent 接入 cz-iot-cli
 
-CLI 0.2.9 内置 **cz-super-daily-todo V2（超级每日待办）** 和 **cz-work-chat-style V1（本人工作聊天口吻）**。`skill list` 列举；`skill <技能名> read`读取、`check`校验。计划直接编排Agent可执行的飞书消息、会议、文档交付和本人提醒，飞书统一以用户身份执行；微信仅提醒本人，不发送/转发，不用computer use。拟消息先读口吻技能，保留【AI 助理代发】。规则只留CLI，飞书只展示实际计划、执行方式和可审阅文案。
+CLI 0.2.10 内置 **cz-super-daily-todo V3（超级每日待办）** 和 **cz-work-chat-style V2（本人工作聊天口吻）**。`skill list` 列举；`skill <技能名> read`读取、`check`校验。计划编排可执行的飞书消息、会议、文档交付和本人提醒；表格标题/动作直接用动词，不反复写“Agent先……”。先查人员分工和最新阶段，再问这轮剩余缺口，不重复规格、已完成排查或倒置上下游任务。飞书统一以用户身份执行，保留【AI 助理代发】；微信仅提醒本人，不发送/转发，不用computer use。规则只留CLI，飞书只展示实际计划、执行方式和可审阅文案。
+
+`stakeholders query/save/delete` 从stdin收JSON，按账号共享服务器上的个人干系人资料，不需session/Python；详见[干系人说明](rebuild/agent-bridge/skills/cz-super-daily-todo/references/stakeholders.md)。分开长期职责和项目角色，保存来源与核实日期，同名按渠道ID区分；后勤默认不纳入。查询不算重新核实，当前职位不能倒推历史发言，跨渠道不凭同名合并。私人数据不在公开包中，update保留。
 
 开始用 `daily-plan show` 读已登记表；`daily-plan register`从stdin保存真实Base/表坐标到用户目录，update保留、不创建调度。默认待确认；具体计划已获授权就执行，不重复审批同一步。用户只完善技能或验收草案时不对外发消息、约会或启用定时。询问已发尚等答复为待回复，不等于工程师已完成。启用08:30工作日规划及当天一次性提醒仍需明确要求和真实宿主能力，安装/更新不自动开启。
 

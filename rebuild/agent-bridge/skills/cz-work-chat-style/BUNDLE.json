@@ -1,10 +1,10 @@
 {
   "format": "cz-agent-skill-bundle/1",
   "name": "cz-work-chat-style",
-  "version": 1,
+  "version": 2,
   "entrypoint": "SKILL.md",
   "files": {
-    "SKILL.md": "cca49d740bab4128721e50880f5a5232e15af2ded61ed2f6884ca99f5fabc0dd",
-    "references/examples.md": "1fa490f6ec8f09f6ff495df2c7566132b1f0a5ddb7d66712977fa1da6acff0bc"
+    "SKILL.md": "7449c6ebb57ebbbce3b0514556e1debee12cf4694a6de679a3f8f08a05c98b05",
+    "references/examples.md": "f077ade31a5dbdb75a35179ad0b63d8e09c18a6d95a9d5db50a4ce5c1e37b198"
   }
 }

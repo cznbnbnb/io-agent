@@ -13,6 +13,7 @@ import {prepareManagedCli,managedCli,drainManagedCli} from '../questions/managed
 
 const project=fileURLToPath(new URL('../../../',import.meta.url)),cli=fileURLToPath(new URL('../questions/cli.mjs',import.meta.url));
 const candidate={canonical:'合成工程师',category:'person',scope:'合成项目',aliases:['合成工成师'],evidence:[{ref:'Synthetic first-hand message 2026-11-14',quote:'本条是合成工程师本人确认的写法。'}]};
+const stakeholder={person_key:'lark:ou_syntheticPackaging',identities:['lark:ou_syntheticPackaging'],name:'合成包装同事',aliases:[],profile:{relation:'internal',organization:'合成公司',department:'产品部',responsibilities:'包装工程师',status:'confirmed',as_of:'2026-11-16',evidence:[{ref:'synthetic://user',quote:'此人是内部包装工程师，不是外部收件人。'}]},project_roles:[]};
 async function fixture(t){
   const dir=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'io-lexicon-cli-'))),store=new MaterialStore(path.join(dir,'db.sqlite')),server=await listen(store);
   const paired=store.devices.enroll({owner:'caller701-lexicon-codex',role:'agent',label:'Synthetic first computer'});
@@ -99,6 +100,8 @@ test('portable wrapper forwards exactly one lexicon action and bypasses Python s
   }});
   const entry=path.join(folder,'cz-iot-cli.mjs'),saved=await f.run('lexicon',{entries:[candidate]},{entry,args:['save']});assert.equal(saved.code,0,saved.stdout+saved.stderr);
   const read=await f.run('lexicon',{query:'合成'},{entry,args:['query']});assert.equal(read.code,0);assert.equal(read.value.items[0].id,saved.value.items[0].id);
+  const role=await f.run('stakeholders',{entries:[{expected_revision:0,person:stakeholder}]},{entry,args:['save']});assert.equal(role.code,0,role.stdout+role.stderr);assert.equal(role.value.server_stored,true);
+  const people=await f.run('stakeholders',{query:'包装'},{entry:path.join(folder,'io-agent.mjs'),args:['query']});assert.equal(people.code,0);assert.equal(people.value.items[0].person_key,stakeholder.person_key);
   const invalid=await f.run('lexicon',{}, {entry,args:['query','unexpected']});assert.notEqual(invalid.code,0);
   assert.equal(fs.existsSync(path.join(folder,'.io-agent')),false);assert.deepEqual(fs.readdirSync(f.pairing),[]);
 });
@@ -121,10 +124,28 @@ test('managed direct and host mailbox lexicon remain bound to the original turn 
   const binding=prepareManagedCli({directory:f.dir,journal,sessionId:session,workspace:f.dir,op,taskId:op.taskId,expiresAt,bridge:f.config,route,contextInWorkspace:true});
   op.cliContext=binding.file;fs.writeFileSync(journal,JSON.stringify({session_id:session,workspace:f.dir,operations:{[op.id]:op}}),{mode:0o600});
   const options={env:{CODEX_THREAD_ID:session}},help=await managedCli('help',{},binding.file,options);assert(help.commands.includes('lexicon'));
+  assert(help.commands.includes('stakeholders'));
+  const person=await managedCli('stakeholders',{action:'save',entries:[{expected_revision:0,person:stakeholder}]},binding.file,options);assert.equal(person.items[0].person_key,stakeholder.person_key);
   const saved=await managedCli('lexicon',{action:'save',entries:[candidate]},binding.file,options);assert.equal(saved.server_stored,true);
   await assert.rejects(managedCli('lexicon',{action:'query'},binding.file,{env:{CODEX_THREAD_ID:'foreign-native'}}),{code:'MANAGED_CLI_SESSION_MISMATCH'});
   const publicFile=path.join(f.dir,'.io-agent-cli',op.turnId,'context.json'),pending=managedCli('lexicon',{action:'query',terms:[candidate.canonical]},publicFile,{...options,viaHost:true});
   await drainManagedCli(binding.file);const read=await pending;assert.equal(read.items[0].id,saved.items[0].id);assert(!JSON.stringify(read).includes(f.paired.token));
+  const peoplePending=managedCli('stakeholders',{action:'query',keys:[stakeholder.person_key]},publicFile,{...options,viaHost:true});
+  await drainManagedCli(binding.file);const people=await peoplePending;assert.equal(people.items[0].person_key,stakeholder.person_key);assert(!JSON.stringify(people).includes(f.paired.token));
   op.status='completed';fs.writeFileSync(journal,JSON.stringify({session_id:session,workspace:f.dir,operations:{[op.id]:op}}),{mode:0o600});
   await assert.rejects(managedCli('lexicon',{action:'query'},binding.file,options),{code:'MANAGED_CLI_TURN_CLOSED'});
+  await assert.rejects(managedCli('stakeholders',{action:'query'},binding.file,options),{code:'MANAGED_CLI_TURN_CLOSED'});
+});
+
+test('stakeholders CLI shares one account without Python/session and cannot overwrite a newer role',async t=>{
+ const f=await fixture(t),saved=await f.run('stakeholders',{entries:[{expected_revision:0,person:stakeholder}]},{args:['save']});assert.equal(saved.code,0,saved.stdout+saved.stderr);
+ const read=await f.run('stakeholders',{names:[stakeholder.name]},{args:['query']});assert.equal(read.code,0);assert.equal(read.value.items[0].revision,1);
+ const next=structuredClone(stakeholder);next.profile.responsibilities='包装设计与外部厂商对接';
+ assert.equal((await f.run('stakeholders',{entries:[{expected_revision:1,person:next}]},{args:['save']})).value.items[0].revision,2);
+ const stale=await f.run('stakeholders',{entries:[{expected_revision:1,person:stakeholder}]},{args:['save']});assert.equal(stale.code,2);assert.equal(stale.value.error,'STAKEHOLDER_REVISION_CONFLICT');
+ const foreign=f.store.devices.enroll({owner:'foreign-stakeholder-account',role:'agent',label:'Other account'}),file=path.join(f.dir,'foreign-stakeholder.json');fs.writeFileSync(file,JSON.stringify({...f.deviceValue,...foreign}),{mode:0o600});
+ assert.deepEqual((await f.run('stakeholders',{}, {args:['query'],deviceFile:file})).value.items,[]);
+ assert.equal((await f.run('stakeholders',{entries:[{person_key:stakeholder.person_key,expected_revision:2}]},{args:['delete'],deviceFile:file})).value.error,'STAKEHOLDER_NOT_FOUND');
+ assert.equal((await f.run('stakeholders',{owner_id:'foreign'}, {args:['query']})).value.error,'INVALID_STAKEHOLDER');
+ assert.equal(f.store.db.prepare('SELECT COUNT(*) n FROM queue_revisions').get().n,0);assert.deepEqual(fs.readdirSync(f.pairing),[]);
 });

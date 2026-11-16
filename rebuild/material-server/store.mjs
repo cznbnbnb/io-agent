@@ -1,3 +1,4 @@
+import {Lexicon} from './lexicon.mjs';import {Stakeholders} from './stakeholders.mjs';
 import {DatabaseSync,backup} from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -108,7 +109,7 @@ export class MaterialStore {
       });
       this.cursorSecret=this.db.prepare('SELECT value FROM meta WHERE key=?').get('cursor_secret').value;
       this.sessionPairings=new SessionPairings(this);this.materialPairings=new MaterialPairings(this);this.devices=new DeviceRegistry(this);this.phones=new PhonePresence(this);this.agentSessions=new AgentSessionDirectory(this);this.transfer=new MaterialTransfer(this);this.todoSuggestions=new TodoSuggestions(this);this.dayContext=new DailyContext(this);
-      this.lifelog=new LifelogText(this);this.admin=new AdminAuth(this);this.console=new AdminConsole(this);
+      this.lifelog=new LifelogText(this);this.lexicon=new Lexicon(this);this.stakeholders=new Stakeholders(this);this.admin=new AdminAuth(this);this.console=new AdminConsole(this);
       this.audio=null;this.audioUnavailable=false;
       try{this.audio=new AudioArchive(this,path===':memory:'?path:path+'.audio.sqlite');this.audio.prune();}
       catch{this.audio?.close();this.audio=null;this.audioUnavailable=true;}

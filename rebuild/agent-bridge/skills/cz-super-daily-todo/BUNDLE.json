@@ -1,16 +1,17 @@
 {
   "format": "cz-agent-skill-bundle/1",
   "name": "cz-super-daily-todo",
-  "version": 2,
+  "version": 3,
   "entrypoint": "SKILL.md",
   "files": {
-    "SKILL.md": "96d5245332894252332c189c6f57217222ba557d94291bc42fb74cf3b33eee2b",
-    "references/agent-actions.md": "6ee7ef77f346723865aae36e287979e909b514407c3342bba13a012dd201c0b2",
+    "SKILL.md": "b9db88b7a6e71e1255046cfe1509b140b6c84e2a2bad4ad6908a7f642118e0b0",
+    "references/agent-actions.md": "d29a44d89ee10d453f8df7618aa4c5e1fca15bbebe715b5a6c27205a9a98d240",
     "references/plan-fields.json": "b1b3bb6238bf619fb1cb91ccb352e18e7b0ff81ee8904596484ab073c535c7c6",
-    "references/planning.md": "974b78bbd4be27505fabf5db97deebbbb6a7fe8fc77bae29c1b3833f989c0b9f",
+    "references/planning.md": "6dbc155fc3dcdccae538020ff0ca2d5f1950b1acb4e34f742752dab86f2ffdc0",
     "references/scheduling.md": "b6bff6ae4e82b15eb06f1fed83d76deba7b3a1ffb9bbd3da559c460cc09b0426",
+    "references/stakeholders.md": "da491f3553782991776bb3ae0f53d47d9ecf68a0fbe8791087ba41a173e4cea8",
     "references/table-and-cli.md": "010eb49759e743b23b5b6a2392e2fc9af2ad7906741688e34d6af47723e26c4d",
-    "references/workbuddy-0830.txt": "71a656ae93842c607dcbdb282d8511af1cd5bf9b23396ddf01df4685d1494176"
+    "references/workbuddy-0830.txt": "c35b291988bf9af6444575ddfbea53bfde7989bddfb1f028f82b8e11c7f50e92"
   },
   "scheduled_prompt": "references/workbuddy-0830.txt"
 }
