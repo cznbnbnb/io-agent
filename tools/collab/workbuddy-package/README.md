@@ -1,21 +1,25 @@
 # cz-iot-cli
 
-## 超级每日待办 V1（CLI 0.2.7 起）
+## 超级每日待办 V2 与本人工作聊天口吻（CLI 0.2.9）
 
-综合历史未结承诺与当前飞书、微信、智记及日报，生成北京当天的小时计划，维护同一张飞书多维表格。规则与08:30提示词随包更新；实际定时由用户明确启用后的 Agent 宿主负责。安装/update 不启动计划或提醒。
-
-CLI 0.2.8 起明确：规则只留在 CLI 内；飞书只展示真实的每日安排和简短依据。要求试排验收时只写建议计划，不启用提醒、不向他人发消息；已拒绝会邀不占时间，未回复会邀标为待确认，已完成步骤不重复催。
+根据跨日未结承诺与飞书、微信、智记及日报，生成北京当天的Agent行动计划：以本人身份发飞书指令/询问、预约会议、整理跟进/总结文档并将链接交付给本人；微信和线下动作只提醒本人。规则只留CLI，飞书表展示具体动作、对象与消息或提醒文案。Lark CLI负责实际操作，cz-iot-cli随包技能负责编排，不另建飞书登录或服务器调度系统。
 
 ```sh
 node cz-iot-cli.mjs skill list
 node cz-iot-cli.mjs skill cz-super-daily-todo read
 node cz-iot-cli.mjs skill cz-super-daily-todo check
+node cz-iot-cli.mjs skill cz-work-chat-style read
+node cz-iot-cli.mjs skill cz-work-chat-style check
 node cz-iot-cli.mjs daily-plan show
 ```
 
-`daily-plan register` 从标准输入接收 `base_url`、`base_token`、`plan_table_id` 和可选 `review_table_id`，写入 `~/.turboio/daily-plan.json`（或已配置 IO_AGENT_PAIRING_HOME）。表内容在飞书共用；当前电脑的不同会话/安装共用地址，另一电脑登记同一链接一次即可，私人链接不随公开包发布。`show` 不需要配对、session、Python 或 stdin。受管任务读取技能时，原 `IO_AGENT_CLI_ARGS` 后接 `skill`，stdin 使用 `{"name":"cz-super-daily-todo","file":"SKILL.md"}`。
+工作聊天口吻归纳本人近期日常消息：短句直接问事、点人交代动作、多项分条、边界明确、要求反馈；包里只放脱敏习惯和示例，真实聊天、项目数据、地址和来源ID不公开。邮件继续使用原有邮件技能。
 
-默认待确认；周一至周六08:30后台规划，提醒限09:00–12:00、13:30–20:00。一次性提醒投送后真正删除其定时任务；离线错过不补跑，暂停跨重启保留。宿主能力和原厂小闹钟尚须按技能实测；`todo-add.expires_at` 只是建议过期时间。技能不是内置调度器，也不代表已开通这些能力。
+飞书使用 `--as user`，发送内容、对象和会议时间须处于已授权范围；获批后直接推进，不每个API重问一次。仅修改技能/试排验收不执行外发。微信不发送、不转飞书、不使用computer use。默认待确认，询问已发未答复为待回复；发送成功不等于工程师解决了问题，文档URL和交付给本人的回执分别核验。
+
+`daily-plan register` 从stdin接收 `base_url`、`base_token`、`plan_table_id`，写入 `~/.turboio/daily-plan.json`（或IO_AGENT_PAIRING_HOME），同一系统用户共用、更新保留；另一电脑登记同一张云端表一次，私人链接不随包发布。`show`不需配对、session、Python或stdin。受管任务用原IO_AGENT_CLI_ARGS后接skill，stdin例如 `{"name":"cz-work-chat-style","file":"SKILL.md"}`。
+
+周一至周六08:30后台规划，提醒限09:00–12:00、13:30–20:00。一次性提醒投送后真正删除定时任务，离线不补跑、暂停跨重启保持。实际调度由用户明确启用后的宿主负责，安装/update不启动。原厂小闹钟仍需真机验证，todo-add.expires_at只控制建议过期。
 
 CLI 0.2.6 新增[同账号共享个人词库](rebuild/agent-bridge/questions/LEXICON.md)：人名、项目和常用术语存于服务器，已配对的不同电脑共用，个人词条不在安装包中。`lexicon query/save/use/delete` 分别查询、核实保存、确认使用和删除；查询不续期，六个自然月未用自动清理。新核实词可随成功的 `daily-correct.lexicon_entries` 一次保存。词库用于减少重复查词，当前事件、发言人与责任仍要按 V4 查证。
 

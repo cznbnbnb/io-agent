@@ -75,14 +75,14 @@ export async function managedCli(action,input,file,{env=process.env,viaHost=fals
     return result.value;
   }
   if(action==='skill'){
-    need(input&&Object.keys(input).every(k=>['name','file'].includes(k))&&(input.name===undefined||['cz-lifelog-correct','cz-super-daily-todo'].includes(input.name))&&(input.file===undefined||typeof input.file==='string'),'MANAGED_CLI_ARGUMENT_INVALID');
+    need(input&&Object.keys(input).every(k=>['name','file'].includes(k))&&(input.name===undefined||['cz-lifelog-correct','cz-super-daily-todo','cz-work-chat-style'].includes(input.name))&&(input.file===undefined||typeof input.file==='string'),'MANAGED_CLI_ARGUMENT_INVALID');
     return lifelogSkill([input.name??'cz-lifelog-correct','read',input.file??'SKILL.md']);
   }
   const client=new BridgeClient(c.bridge);
   const active=async()=>{current();const task=await client.object('task',c.task_id);need(isDeepStrictEqual(task.body.route,c.route)&&!terminal.has(task.state),'MANAGED_CLI_TASK_CLOSED');return task;};
   await active();
   if(action==='help')return{cli_name:'cz-iot-cli',correction_guidance:CORRECTION_GUIDANCE,paired:true,session_id:c.route.session_id,task_id:c.task_id,commands:['skill','notify','ask','wait','status','daily','daily-context','daily-correct','daily-note','daily-revert','daily-history','todo-add','todo-status','lexicon'],
-    skill:{name:'cz-lifelog-correct (default) or cz-super-daily-todo',file:'optional relative bundled file; defaults to SKILL.md'},
+    skill:{name:'cz-lifelog-correct (default), cz-super-daily-todo or cz-work-chat-style',file:'optional relative bundled file; defaults to SKILL.md'},
     lexicon:{action:'query|save|use|delete',input:'query/terms/category/scope/limit/cursor; entries for save; ids for use/delete',effect:'Account-private candidates with evidence; verify current context. Query does not renew lifetime; confirmed save/use renew six calendar months.'},
     notify:{notification_key:'stable key; reuse with unchanged text',text:'message'},
     ask:{question_key:'stable key; reuse with unchanged question',question:'question',mode:'choice or free_text',options:'choice: 2–4 {option_id,label}; free_text: []'},

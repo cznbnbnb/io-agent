@@ -1,17 +1,148 @@
 [
-  {"name":"事项","type":"text"},
-  {"name":"计划日期","type":"datetime","style":{"format":"yyyy-MM-dd"}},
-  {"name":"开始时间","type":"datetime","style":{"format":"yyyy-MM-dd HH:mm"}},
-  {"name":"结束时间","type":"datetime","style":{"format":"yyyy-MM-dd HH:mm"}},
-  {"name":"状态","type":"select","multiple":false,"default_value":["待确认"],"options":[{"name":"待确认","hue":"Orange"},{"name":"自动进行","hue":"Blue"},{"name":"待安排","hue":"Purple"},{"name":"已执行","hue":"Green"},{"name":"已跳过","hue":"Gray"},{"name":"已取消","hue":"Gray"},{"name":"执行失败","hue":"Red"}]},
-  {"name":"优先级","type":"select","multiple":false,"options":[{"name":"紧急"},{"name":"重要"},{"name":"普通"}]},
-  {"name":"预计分钟","type":"number","style":{"type":"plain","precision":0}},
-  {"name":"具体动作与完成标准","type":"text"},
-  {"name":"相关人","type":"text"},
-  {"name":"来源与依据","type":"text"},
-  {"name":"具体授权","type":"text"},
-  {"name":"执行Agent","type":"text"},
-  {"name":"提醒任务ID","type":"text"},
-  {"name":"执行结果","type":"text"},
-  {"name":"我的备注","type":"text"}
+  {
+    "name": "事项",
+    "type": "text"
+  },
+  {
+    "name": "计划日期",
+    "type": "datetime",
+    "style": {
+      "format": "yyyy-MM-dd"
+    }
+  },
+  {
+    "name": "开始时间",
+    "type": "datetime",
+    "style": {
+      "format": "yyyy-MM-dd HH:mm"
+    }
+  },
+  {
+    "name": "结束时间",
+    "type": "datetime",
+    "style": {
+      "format": "yyyy-MM-dd HH:mm"
+    }
+  },
+  {
+    "name": "状态",
+    "type": "select",
+    "multiple": false,
+    "default_value": [
+      "待确认"
+    ],
+    "options": [
+      {
+        "name": "待确认",
+        "hue": "Orange"
+      },
+      {
+        "name": "自动进行",
+        "hue": "Blue"
+      },
+      {
+        "name": "待回复",
+        "hue": "Wathet"
+      },
+      {
+        "name": "待安排",
+        "hue": "Purple"
+      },
+      {
+        "name": "已执行",
+        "hue": "Green"
+      },
+      {
+        "name": "已跳过",
+        "hue": "Gray"
+      },
+      {
+        "name": "已取消",
+        "hue": "Gray"
+      },
+      {
+        "name": "执行失败",
+        "hue": "Red"
+      }
+    ]
+  },
+  {
+    "name": "执行方式",
+    "type": "select",
+    "multiple": false,
+    "options": [
+      {
+        "name": "飞书消息"
+      },
+      {
+        "name": "飞书会议"
+      },
+      {
+        "name": "生成文档"
+      },
+      {
+        "name": "提醒本人"
+      }
+    ]
+  },
+  {
+    "name": "消息或提醒文案",
+    "type": "text"
+  },
+  {
+    "name": "优先级",
+    "type": "select",
+    "multiple": false,
+    "options": [
+      {
+        "name": "紧急"
+      },
+      {
+        "name": "重要"
+      },
+      {
+        "name": "普通"
+      }
+    ]
+  },
+  {
+    "name": "预计分钟",
+    "type": "number",
+    "style": {
+      "type": "plain",
+      "precision": 0
+    }
+  },
+  {
+    "name": "具体动作与完成标准",
+    "type": "text"
+  },
+  {
+    "name": "相关人",
+    "type": "text"
+  },
+  {
+    "name": "来源与依据",
+    "type": "text"
+  },
+  {
+    "name": "具体授权",
+    "type": "text"
+  },
+  {
+    "name": "执行Agent",
+    "type": "text"
+  },
+  {
+    "name": "提醒任务ID",
+    "type": "text"
+  },
+  {
+    "name": "执行结果",
+    "type": "text"
+  },
+  {
+    "name": "我的备注",
+    "type": "text"
+  }
 ]

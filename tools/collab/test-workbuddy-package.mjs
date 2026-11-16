@@ -16,9 +16,11 @@ try{
  assert.equal((await run('io-agent.mjs',['skill','read','references/event-review.md'])).code,0);
  assert.equal((await run('cz-iot-cli.mjs',['skill','read','../../agent-device.json'])).value.error,'SKILL_FILE_NOT_FOUND');
  assert.equal((await run('cz-iot-cli.mjs',['skill','unrecognized'])).value.error,'SKILL_ARGUMENT_INVALID');env.IO_AGENT_PYTHON=savedPython;
- assert.deepEqual((await run('cz-iot-cli.mjs',['skill','list'])).value.skills.map(s=>s.name),['cz-lifelog-correct','cz-super-daily-todo']);
- const todoSkill=await run('cz-iot-cli.mjs',['skill','cz-super-daily-todo','check']);assert.equal(todoSkill.value.version,1);assert.equal(todoSkill.value.verified,true);
+ assert.deepEqual((await run('cz-iot-cli.mjs',['skill','list'])).value.skills.map(s=>s.name),['cz-lifelog-correct','cz-super-daily-todo','cz-work-chat-style']);
+ const todoSkill=await run('cz-iot-cli.mjs',['skill','cz-super-daily-todo','check']);assert.equal(todoSkill.value.version,2);assert.equal(todoSkill.value.verified,true);
  assert.equal((await run('io-agent.mjs',['skill','cz-super-daily-todo','read','references/plan-fields.json'])).code,0);
+ const style=await run('cz-iot-cli.mjs',['skill','cz-work-chat-style','check']);assert.equal(style.code,0);assert.equal(style.value.version,1);assert.equal(style.value.verified,true);
+ assert.equal((await run('io-agent.mjs',['skill','cz-work-chat-style','read','references/examples.md'])).code,0);
  const noPlan=await run('cz-iot-cli.mjs',['daily-plan','show']);assert.equal(noPlan.value.configured,false);
  const registration={base_url:'https://synthetic.feishu.cn/base/SyntheticBase',base_token:'SyntheticBase',plan_table_id:'tblSynthetic',review_table_id:'tblReview'};
  assert.equal((await run('cz-iot-cli.mjs',['daily-plan','register'],registration)).value.schedules_created,0);

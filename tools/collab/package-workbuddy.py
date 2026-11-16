@@ -26,7 +26,7 @@ def files():
  found.add(BRIDGE/'questions/LEXICON.md')
  found.add(BRIDGE/'questions/NATIVE-TODOS.md')
  found.add(BRIDGE/'hosts/codex-desktop-profile.json')
- for skill_name,format_name,version in [('cz-lifelog-correct','cz-lifelog-correct-bundle/1',4),('cz-super-daily-todo','cz-agent-skill-bundle/1',1)]:
+ for skill_name,format_name,version in [('cz-lifelog-correct','cz-lifelog-correct-bundle/1',4),('cz-super-daily-todo','cz-agent-skill-bundle/1',2),('cz-work-chat-style','cz-agent-skill-bundle/1',1)]:
   skill=BRIDGE/'skills'/skill_name;bundle=json.loads((skill/'BUNDLE.json').read_text())
   if bundle['format']!=format_name or bundle['name']!=skill_name or bundle['version']!=version:raise ValueError('SKILL_BUNDLE_INVALID')
   found.add(skill/'BUNDLE.json')

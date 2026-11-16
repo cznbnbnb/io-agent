@@ -1,6 +1,6 @@
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createHash} from 'node:crypto';
 
-const names=['cz-lifelog-correct','cz-super-daily-todo'];
+const names=['cz-lifelog-correct','cz-super-daily-todo','cz-work-chat-style'];
 const fail=code=>{throw Object.assign(Error(code),{code});};
 /** Offline access to the same complete workflow shipped by the updater. */
 export function lifelogSkill(args=[]){
