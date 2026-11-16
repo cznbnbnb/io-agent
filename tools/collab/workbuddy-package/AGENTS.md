@@ -1,6 +1,6 @@
 # Agent 接入 cz-iot-cli
 
-CLI 0.2.7 新增 **cz-super-daily-todo V1（超级每日待办）**。`skill list` 列举；`skill cz-super-daily-todo read/check` 读取/校验。开始前用 `daily-plan show` 取得用户登记的飞书表；`daily-plan register` 从 stdin 保存真实 Base/表坐标到用户目录，不含凭据，更新保留，不创建调度。跨日核对未结承诺，只排北京当天；默认待确认。启用08:30周一至周六规划和当天一次性提醒需要用户明确要求及真实宿主能力，不能因为安装/更新或读技能就启用。方案评审行不是实际待办。完整规则以随包技能为准。
+CLI 0.2.7 起内置 **cz-super-daily-todo V1（超级每日待办）**，0.2.8 明确规则仅留在CLI、飞书只展示实际每日安排。`skill list` 列举；`skill cz-super-daily-todo read/check` 读取/校验。开始前用 `daily-plan show` 取得用户登记的飞书表；`daily-plan register` 从 stdin 保存真实 Base/表坐标到用户目录，不含凭据，更新保留，不创建调度。跨日核对未结承诺，只排北京当天；默认待确认。用户只验收安排时依据实际资料试排，不创建提醒或代发；不再建规则评审表。启用08:30周一至周六规划和当天一次性提醒需要用户明确要求及真实宿主能力，不能因为安装/更新或读技能就启用。完整规则以随包技能为准。
 
 CLI 0.2.6 起个人词库按账号存于服务器，多电脑共用。订正前用 `lexicon query` 批量找已核实写法，按 [词库说明](rebuild/agent-bridge/questions/LEXICON.md) 查本次语境；只有实际核实使用才 `use` 续期，不能读全库就给所有词续期。新词必须带依据，可在成功订正后由 `lexicon_entries` 保存，不能按 diff、音近或已有词条猜测当前发言人和责任。查询不续期，连续六个自然月未用自动清理。个人词条不打入公开包。
 
